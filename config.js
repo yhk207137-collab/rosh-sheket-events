@@ -5,6 +5,6 @@
 window.SITE_CONFIG = {
   supabaseUrl: '',
   supabaseKey: '',
-  // עד שיש Supabase: הטופס פותח וואטסאפ לבעל העסק עם כל הפרטים, כדי ששום פנייה לא תלך לאיבוד
-  formToWhatsApp: true
+  // כל פנייה מהטופס נשלחת למייל הזה (שאולי). לשאולי אין וואטסאפ.
+  leadEmail: 'ss0583251357@gmail.com'
 };

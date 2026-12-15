@@ -121,6 +121,27 @@
     if (!res.ok) throw new Error('lead ' + res.status);
   }
 
+  // שליחת הפנייה למייל דרך FormSubmit (שירות חינמי בלי חשבון).
+  // בפעם הראשונה FormSubmit שולח לבעל העסק מייל אישור, ורק אחרי שהוא לוחץ עליו הפניות מתחילות להגיע.
+  const ON_COMPUTER = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  async function emailLead(lead) {
+    const res = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(CFG.leadEmail), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        _subject: 'פנייה חדשה מהאתר של ראש שקט: ' + lead.name,
+        _template: 'table',
+        _captcha: 'false',
+        'שם': lead.name,
+        'טלפון': lead.phone,
+        'סוג האירוע': lead.service || '',
+        'פרטים': lead.message || ''
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || String(data.success) !== 'true') throw new Error('email ' + (data.message || res.status));
+  }
+
   // ---------- טופס הפניות ----------
   function setupForm() {
     const form = document.getElementById('lead-form');
@@ -143,27 +164,20 @@
         service: field('service').value.slice(0, 60) || null,
         message: field('message').value.trim().slice(0, 1000) || null
       };
-      // עד שמחברים את הענן: הפנייה נשלחת לבעל העסק בוואטסאפ, עם כל הפרטים מוכנים
-      if (!LIVE && CFG.formToWhatsApp) {
-        const text = ['פנייה חדשה מהאתר', 'שם: ' + lead.name, 'טלפון: ' + lead.phone,
-          lead.service ? 'אירוע: ' + lead.service : '', lead.message ? 'פרטים: ' + lead.message : ''].filter(Boolean).join('\n');
-        const to = intl(current('contact.whatsapp') || current('contact.phone'));
-        window.open('https://wa.me/' + to + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
-        form.querySelectorAll('.lead__field, .lead__submit, .lead__msg').forEach(el => { el.hidden = true; });
-        const done = form.querySelector('.lead__done');
-        done.textContent = 'פתחנו לכם וואטסאפ עם הפרטים. נשאר רק ללחוץ על "שליחה", ונחזור אליכם.';
-        done.hidden = false;
-        return;
-      }
       button.disabled = true;
       say('שולח...');
-      try {
-        await addLead(lead);
+      // כל פנייה נשלחת למייל של בעל העסק, ונשמרת גם בענן כשהוא מחובר.
+      // במחשב (localhost) לא שולחים מייל אמיתי, כדי שבדיקות לא יגיעו אליו.
+      const tasks = [];
+      if (CFG.leadEmail && !ON_COMPUTER) tasks.push(emailLead(lead));
+      if (LIVE || !tasks.length) tasks.push(addLead(lead));
+      const ok = (await Promise.allSettled(tasks)).some(r => r.status === 'fulfilled');
+      if (ok) {
         form.querySelectorAll('.lead__field, .lead__submit, .lead__msg').forEach(el => { el.hidden = true; });
         form.querySelector('.lead__done').hidden = false;
-      } catch {
+      } else {
         button.disabled = false;
-        say('משהו השתבש. אפשר להתקשר או לשלוח וואטסאפ, ונחזור אליכם.', true);
+        say('משהו השתבש בשליחה. אפשר להתקשר אלינו: ' + current('contact.phone'), true);
       }
     });
   }

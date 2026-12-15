@@ -17,7 +17,7 @@
   --gold: var(--teal);
   --gold-ink: color-mix(in srgb, var(--teal) 52%, #2a2005);
   --gold-soft: color-mix(in srgb, var(--teal) 45%, #fff);
-  --wa: #25d366;
+  --wa: var(--yellow); /* כפתור החיוג הצף (לשאולי אין וואטסאפ) */
 
   --font-head: 'Rubik', 'Heebo', system-ui, sans-serif;
   --font-body: 'Heebo', system-ui, sans-serif;
@@ -392,9 +392,9 @@ html:not(.js) .hl::after { transform: scaleX(1); }
 /* ---------- וואטסאפ צף ---------- */
 .wa-float {
   position: fixed; left: 18px; bottom: 18px; z-index: 60; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%;
-  color: #fff; background: var(--wa); box-shadow: 0 10px 26px rgb(37 211 102 / .45);
+  color: #fff; background: var(--wa); box-shadow: 0 10px 26px color-mix(in srgb, var(--wa) 45%, transparent);
 }
-.wa-float svg { width: 30px; height: 30px; }
+.wa-float svg { width: 26px; height: 26px; }
 .wa-float::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--wa); opacity: .45; animation: pulse 2.6s ease-out infinite; z-index: -1; }
 @keyframes pulse { from { transform: scale(1); opacity: .45; } to { transform: scale(1.6); opacity: 0; } }
 
