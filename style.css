@@ -1,0 +1,469 @@
+/* ראש שקט · הפקות אירועים
+   כיוון: חם וחווייתי, בצבעי הלוגו (ירוק, זהב ונייר שמנת).
+   ארבעת צבעי הבסיס משתנים מאזור הניהול, וכל השאר נגזר מהם. */
+:root {
+  --ink: #12301f;      /* צבע כהה: כותרות, טקסט ורקעים כהים */
+  --blue: #0e4b26;     /* צבע משני: כרטיסים ירוקים כהים */
+  --yellow: #1e8a3a;   /* הדגשה ראשית: כפתורים ומילים מודגשות (הירוק של הלוגו) */
+  --teal: #c99a3b;     /* הדגשה משנית: הזהב של הלוגו */
+
+  --bg: #fbf6ea;
+  --surface: #f3ead8;
+  --card: #fffdf7;
+  --text: var(--ink);
+  --muted: color-mix(in srgb, var(--ink) 74%, #9a9480);
+  --brand: var(--yellow);
+  --accent: var(--yellow);
+  --gold: var(--teal);
+  --gold-ink: color-mix(in srgb, var(--teal) 52%, #2a2005);
+  --gold-soft: color-mix(in srgb, var(--teal) 45%, #fff);
+  --wa: #25d366;
+
+  --font-head: 'Rubik', 'Heebo', system-ui, sans-serif;
+  --font-body: 'Heebo', system-ui, sans-serif;
+
+  --shadow-card: 0 30px 70px color-mix(in srgb, var(--ink) 16%, transparent);
+  --shadow-pop: 0 18px 40px color-mix(in srgb, var(--ink) 30%, transparent);
+  --shadow-soft: 0 18px 45px -22px color-mix(in srgb, var(--ink) 55%, transparent);
+  --radius: 26px;
+  --radius-lg: 32px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 17px/1.7 var(--font-body);
+  overflow-x: hidden;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+h1, h2, h3, h4 { font-family: var(--font-head); margin: 0; line-height: 1.1; text-wrap: balance; color: var(--ink); }
+p { margin: 0; text-wrap: pretty; }
+ul { margin: 0; padding: 0; list-style: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; top: -60px; right: 16px; z-index: 100; background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; }
+.skip:focus { top: 12px; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
+
+.wrap { width: min(1180px, 100% - 36px); margin-inline: auto; }
+.section { padding: 84px 0; position: relative; overflow-x: clip; }
+.contact { overflow-x: clip; }
+.section--surface { background: var(--surface); }
+.box { border-radius: var(--radius-lg); }
+
+/* ---------- טיפוגרפיה של ה-DNA ---------- */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font: 700 15px/1.3 var(--font-body); letter-spacing: .02em; color: var(--gold-ink);
+  margin-bottom: 14px;
+}
+.eyebrow::before { content: ""; width: 28px; height: 2px; border-radius: 2px; background: var(--gold); }
+.title { font-weight: 800; font-size: clamp(36px, 6.4vw, 66px); letter-spacing: -.7px; }
+.title--md { font-size: clamp(32px, 5vw, 52px); }
+.lead-text { font-size: 19px; color: var(--muted); max-width: 60ch; margin-top: 18px; }
+.center { text-align: center; }
+.center .lead-text { margin-inline: auto; }
+.head { margin-bottom: 44px; }
+
+/* הדגשה: ירוק מלא, וקו זהב מעוגל מתחת, כמו הקו שבלוגו */
+.hl { font-style: normal; color: var(--yellow); position: relative; display: inline-block; padding-bottom: .08em; }
+.hl::after {
+  content: ""; position: absolute; inset-inline: -3%; bottom: -.16em; height: .3em;
+  background: var(--gold);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M4 14 C 50 4, 120 2, 196 10' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M4 14 C 50 4, 120 2, 196 10' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  transform-origin: right; transform: scaleX(0); transition: transform .9s .25s cubic-bezier(.2,.7,.2,1);
+}
+.in .hl::after, .hl.in::after, .no-motion .hl::after { transform: scaleX(1); }
+html:not(.js) .hl::after { transform: scaleX(1); }
+
+/* ---------- כפתורים ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 14px 28px; border-radius: 999px; border: 0;
+  font: 800 17px/1 var(--font-body); text-decoration: none; cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.btn svg { width: 21px; height: 21px; flex: none; }
+.btn:hover { transform: translateY(-2px); }
+.btn--primary {
+  color: #fff;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--yellow) 78%, #fff), var(--yellow) 60%, color-mix(in srgb, var(--yellow) 82%, #000));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--yellow) 40%, transparent);
+}
+.btn--ghost { color: var(--ink); border: 2px solid color-mix(in srgb, var(--ink) 22%, transparent); background: transparent; }
+.btn--ghost:hover { border-color: var(--yellow); color: var(--yellow); }
+.btn--glass { color: #fff; border: 2px solid rgb(255 255 255 / .38); background: rgb(255 255 255 / .13); backdrop-filter: blur(6px); }
+.btn--gold { color: var(--ink); background: linear-gradient(135deg, var(--gold-soft), var(--gold)); box-shadow: 0 10px 24px color-mix(in srgb, var(--gold) 38%, transparent); }
+.btn--lg { min-height: 58px; padding: 16px 32px; font-size: 18px; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+/* ---------- תפריט צף ---------- */
+.nav-wrap { position: fixed; top: 12px; left: 0; right: 0; z-index: 50; padding: 0 12px; transition: top .3s ease; }
+.nav {
+  width: min(1240px, 100%); margin-inline: auto; display: flex; align-items: center; gap: 12px;
+  padding: 8px 10px 8px 8px; padding-inline-start: 20px; border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--ink) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 26%, transparent);
+}
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; flex: none; }
+.logo__mark, .logo__img { height: 46px; width: auto; }
+.logo--has-img .logo__mark { display: none; }
+.nav__links { display: none; margin-inline-start: auto; gap: 4px; }
+.nav__links a { padding: 10px 14px; border-radius: 999px; text-decoration: none; font-weight: 500; font-size: 16px; color: var(--ink); }
+.nav__links a:hover { background: color-mix(in srgb, var(--yellow) 10%, transparent); }
+.nav__links a[aria-current="page"] { color: var(--yellow); font-weight: 700; }
+.nav__actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.nav__icon {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  color: var(--ink); background: var(--surface); text-decoration: none; border: 0; cursor: pointer;
+}
+.nav__icon svg { width: 21px; height: 21px; }
+.nav__cta { display: none; min-height: 46px; padding: 10px 22px; font-size: 16px; }
+.menu {
+  display: none; width: min(1240px, 100%); margin: 8px auto 0; padding: 14px; border-radius: 26px;
+  background: var(--bg); box-shadow: var(--shadow-card);
+}
+.menu.open { display: grid; gap: 4px; }
+.menu a { padding: 14px 18px; border-radius: 16px; text-decoration: none; font-weight: 700; font-size: 18px; }
+.menu a[aria-current="page"] { color: var(--yellow); background: color-mix(in srgb, var(--yellow) 8%, transparent); }
+.menu .btn { margin-top: 8px; }
+
+/* ---------- פתיחה בעמוד הבית: תמונה על כל המסך ---------- */
+.hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; color: #fff; overflow: hidden; isolation: isolate; }
+.hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -3; }
+.js .hero__img { animation: settle 2.6s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes settle { from { transform: scale(1.07); } to { transform: scale(1); } }
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background:
+    linear-gradient(to top, color-mix(in srgb, var(--ink) 92%, transparent) 0%, color-mix(in srgb, var(--ink) 62%, transparent) 42%, color-mix(in srgb, var(--ink) 10%, transparent) 75%),
+    linear-gradient(to left, color-mix(in srgb, var(--ink) 40%, transparent), transparent 60%);
+}
+.hero__brand {
+  position: absolute; z-index: -1; top: 96px; inset-inline-start: 50%; translate: 50% 0;
+  width: min(760px, 92vw); opacity: .2; pointer-events: none;
+}
+.hero__content { padding: 160px 0 150px; }
+.hero .eyebrow { color: var(--gold-soft); }
+.hero .eyebrow::before { background: var(--gold-soft); }
+.hero h1 { color: #fff; font-size: clamp(44px, 9vw, 92px); font-weight: 800; letter-spacing: -1px; }
+.hero .hl { color: #fff; }
+.hero__text { font-size: 19px; max-width: 52ch; margin-top: 20px; color: rgb(255 255 255 / .88); }
+.checks { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 28px; font-size: 16px; font-weight: 500; }
+.checks li { display: inline-flex; align-items: center; gap: 8px; }
+.checks svg { width: 20px; height: 20px; color: var(--gold-soft); flex: none; }
+.scroll-cue {
+  position: absolute; bottom: 92px; inset-inline-end: 22px; display: none; align-items: center; gap: 10px;
+  color: rgb(255 255 255 / .85); text-decoration: none; font-size: 15px; font-weight: 500;
+}
+.scroll-cue span:last-child { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / .5); }
+.scroll-cue svg { width: 18px; height: 18px; }
+
+/* ---------- פתיחה בעמודים הפנימיים ---------- */
+.phero { position: relative; color: #fff; overflow: hidden; isolation: isolate; padding: 150px 0 120px; }
+.phero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.phero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, color-mix(in srgb, var(--ink) 90%, transparent), color-mix(in srgb, var(--ink) 55%, transparent)); }
+.phero .eyebrow { color: var(--gold-soft); }
+.phero .eyebrow::before { background: var(--gold-soft); }
+.phero h1 { color: #fff; font-size: clamp(38px, 7vw, 72px); font-weight: 800; letter-spacing: -.7px; max-width: 16ch; }
+.phero .hl { color: #fff; }
+.phero p { font-size: 19px; max-width: 56ch; margin-top: 18px; color: rgb(255 255 255 / .88); }
+
+/* ---------- פס אמון שעולה על הפתיחה ---------- */
+.trust { position: relative; z-index: 2; margin-top: -76px; }
+.trust__card {
+  display: grid; gap: 22px; padding: 28px 24px; border-radius: var(--radius-lg);
+  background: var(--card); box-shadow: var(--shadow-card); border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+}
+.trust__item { display: flex; gap: 14px; align-items: center; }
+.trust__icon {
+  flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+  color: var(--yellow); background: color-mix(in srgb, var(--yellow) 11%, var(--card));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gold) 45%, transparent);
+}
+.trust__icon svg { width: 25px; height: 25px; }
+.trust__item strong { display: block; font: 800 22px/1.15 var(--font-head); color: var(--ink); }
+.trust__item div > span { font-size: 15.5px; color: var(--muted); line-height: 1.45; display: block; }
+
+/* ---------- עיטור: קו זהב דק מתעקל ונקודות ---------- */
+.deco { position: absolute; pointer-events: none; z-index: 0; color: var(--gold); opacity: .55; }
+.deco svg { width: 100%; height: 100%; overflow: visible; }
+.deco path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.deco circle { fill: currentColor; }
+.section > .wrap { position: relative; z-index: 1; }
+
+/* ---------- שתי הדלתות ---------- */
+.doors { display: grid; gap: 22px; }
+.door {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 460px;
+  border-radius: var(--radius-lg); overflow: hidden; color: #fff; text-decoration: none; isolation: isolate;
+  box-shadow: var(--shadow-card);
+}
+.door img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+.door::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, color-mix(in srgb, var(--ink) 94%, transparent) 8%, color-mix(in srgb, var(--ink) 30%, transparent) 62%, transparent); }
+.door:hover img { transform: scale(1.04); }
+.door__body { padding: 30px 26px; }
+.door__tags { display: inline-block; padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--gold-soft); margin-bottom: 14px; }
+.door h3 { color: #fff; font-size: clamp(30px, 4vw, 40px); font-weight: 800; }
+.door p { margin-top: 10px; color: rgb(255 255 255 / .86); max-width: 44ch; }
+.door__go { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; font-weight: 800; color: var(--gold-soft); }
+.door__go > span:last-child { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgb(255 255 255 / .14); border: 1.5px solid rgb(255 255 255 / .35); transition: transform .3s ease; }
+.door:hover .door__go > span:last-child { transform: translateX(-6px); }
+.door__go svg { width: 18px; height: 18px; }
+
+/* ---------- מי סוגר את הקצוות: האיור והרשימה שנסגרת ---------- */
+.edges { display: grid; gap: 40px; align-items: center; }
+.edges__art { position: relative; }
+.edges__art img { border-radius: var(--radius-lg); box-shadow: var(--shadow-card); width: 100%; height: auto; }
+.edges__art::before {
+  content: ""; position: absolute; inset: -14px 14px 14px -14px; border-radius: 38px;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 70%, transparent); z-index: -1;
+}
+.edges__art { isolation: isolate; }
+.checklist {
+  margin-top: 30px; padding: 24px 24px 22px; border-radius: var(--radius); background: var(--card);
+  box-shadow: var(--shadow-soft); border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+}
+.checklist__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.checklist__head b { font: 800 18px/1.2 var(--font-head); }
+.checklist__count { font-size: 14px; font-weight: 700; color: var(--gold-ink); background: color-mix(in srgb, var(--gold) 14%, transparent); padding: 4px 12px; border-radius: 999px; }
+.checklist ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; }
+.checklist li { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 16px; }
+.tick {
+  flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
+  border: 1.8px solid color-mix(in srgb, var(--ink) 28%, transparent); color: #fff;
+  transition: background-color .3s ease, border-color .3s ease;
+}
+.tick svg { width: 16px; height: 16px; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .35s ease; }
+.checklist.in .tick { background: var(--yellow); border-color: var(--yellow); }
+.checklist.in .tick svg { stroke-dashoffset: 0; }
+.checklist__end {
+  margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed color-mix(in srgb, var(--gold) 55%, transparent);
+  font: 800 19px/1.3 var(--font-head); color: var(--yellow);
+  opacity: 0; transform: translateY(8px); transition: opacity .5s ease, transform .5s ease;
+}
+.checklist.in .checklist__end { opacity: 1; transform: none; }
+
+/* ---------- כרטיסים כהים עם ספרה בזהב ---------- */
+.dark-cards { display: grid; gap: 18px; }
+.dcard {
+  position: relative; overflow: hidden; padding: 30px 26px 28px; border-radius: var(--radius);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--blue) 88%, #fff), var(--blue) 45%, color-mix(in srgb, var(--blue) 70%, #000));
+  color: #fff; box-shadow: var(--shadow-pop);
+}
+.dcard__num { display: block; font: 800 64px/1 var(--font-head); color: var(--gold); letter-spacing: -2px; margin-bottom: 14px; }
+.dcard h3 { color: #fff; font-size: 23px; font-weight: 800; }
+.dcard p { margin-top: 10px; color: rgb(255 255 255 / .8); font-size: 16.5px; }
+.dcard::after {
+  content: ""; position: absolute; width: 180px; height: 180px; inset-inline-start: -60px; bottom: -80px; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
+/* ---------- איך זה עובד ---------- */
+.steps { display: grid; gap: 18px; position: relative; }
+.step {
+  position: relative; padding: 28px 26px; border-radius: var(--radius); background: var(--card);
+  box-shadow: var(--shadow-soft); border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+}
+.step__num { font: 800 72px/1 var(--font-head); color: var(--yellow); letter-spacing: -2px; opacity: .95; }
+.step h3 { margin-top: 12px; font-size: 24px; font-weight: 800; }
+.step p { margin-top: 8px; color: var(--muted); }
+.steps__line { display: none; }
+
+/* ---------- המלצה ---------- */
+.quote {
+  position: relative; max-width: 860px; margin-inline: auto; padding: 46px 30px 36px; border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--gold) 12%, var(--card)); box-shadow: var(--shadow-card);
+  transform: rotate(-1.2deg); text-align: center;
+}
+.quote__mark { display: block; width: 54px; height: 54px; margin: 0 auto 12px; color: var(--gold); }
+.quote h3 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 800; }
+.quote blockquote { margin: 16px 0 0; font-size: clamp(18px, 2.2vw, 21px); line-height: 1.7; color: var(--ink); }
+.quote__who { display: inline-flex; align-items: center; gap: 12px; margin-top: 24px; font-weight: 700; }
+.quote__avatar { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--yellow); color: #fff; font: 800 20px/1 var(--font-head); }
+.quote__more { margin-top: 26px; font-size: 15px; color: var(--muted); }
+
+/* ---------- שירותים לארגונים: שורות תמונה וטקסט ---------- */
+.rows { display: grid; gap: 26px; }
+.row { display: grid; gap: 0; border-radius: var(--radius-lg); overflow: hidden; background: var(--card); box-shadow: var(--shadow-soft); }
+.row__img { aspect-ratio: 16 / 10; width: 100%; height: 100%; object-fit: cover; }
+.row__body { padding: 30px 26px 32px; align-self: center; }
+.row__num { font: 800 15px/1 var(--font-body); color: var(--gold-ink); letter-spacing: .06em; }
+.row h3 { margin-top: 10px; font-size: clamp(26px, 3.4vw, 34px); font-weight: 800; }
+.row p { margin-top: 12px; color: var(--muted); }
+.row ul { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.row li { padding: 7px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 700; color: var(--yellow); background: color-mix(in srgb, var(--yellow) 9%, transparent); }
+
+/* ---------- בלי ועם ---------- */
+.versus { display: grid; gap: 20px; max-width: 920px; margin-inline: auto; }
+.vs { position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--card); box-shadow: var(--shadow-soft); }
+.vs img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center 35%; }
+.vs__label { position: absolute; top: 16px; inset-inline-start: 16px; padding: 8px 16px; border-radius: 999px; font-weight: 800; font-size: 15px; }
+.vs--bad .vs__label { background: var(--card); color: var(--ink); box-shadow: var(--shadow-soft); }
+.vs--good .vs__label { background: var(--yellow); color: #fff; }
+.vs__body { padding: 22px 24px 26px; }
+.vs__body h3 { font-size: 24px; font-weight: 800; }
+.vs__body p { margin-top: 8px; color: var(--muted); }
+
+/* ---------- שאלות ---------- */
+.faq { max-width: 860px; margin-inline: auto; display: grid; gap: 12px; }
+.faq details { border-radius: 22px; background: var(--card); box-shadow: var(--shadow-soft); border: 1px solid color-mix(in srgb, var(--gold) 18%, transparent); }
+.faq summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 20px 24px; font: 700 19px/1.35 var(--font-head);
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: "+"; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  font: 500 24px/1 var(--font-body); color: var(--yellow); background: color-mix(in srgb, var(--yellow) 10%, transparent);
+  transition: transform .3s ease;
+}
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { padding: 0 24px 22px; color: var(--muted); }
+
+/* ---------- יצירת קשר ---------- */
+.contact { padding: 40px 0 84px; }
+.contact__box {
+  position: relative; overflow: hidden; isolation: isolate; display: grid; gap: 34px; padding: 44px 24px;
+  border-radius: var(--radius-lg); color: #fff;
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--yellow) 70%, var(--blue)), var(--blue) 55%, color-mix(in srgb, var(--blue) 60%, #000));
+  box-shadow: var(--shadow-card);
+}
+.contact__bgnum {
+  position: absolute; z-index: -1; bottom: -18px; inset-inline-end: -10px; direction: ltr;
+  font: 800 clamp(80px, 15vw, 200px)/1 var(--font-head); color: transparent; -webkit-text-stroke: 1.5px rgb(255 255 255 / .12);
+  white-space: nowrap; pointer-events: none; user-select: none;
+}
+.contact .eyebrow { color: var(--gold-soft); }
+.contact .eyebrow::before { background: var(--gold-soft); }
+.contact h2 { color: #fff; }
+.contact .hl { color: #fff; }
+.contact__text { margin-top: 16px; font-size: 18px; color: rgb(255 255 255 / .85); max-width: 46ch; }
+.contact__details { margin-top: 28px; display: grid; gap: 12px; }
+.contact__details li { display: flex; align-items: center; gap: 12px; font-size: 16.5px; }
+.contact__details a { text-decoration: none; }
+.contact__details a:hover { text-decoration: underline; }
+.contact__details svg { width: 20px; height: 20px; color: var(--gold-soft); flex: none; }
+.contact .btn--glass { background: rgb(255 255 255 / .1); }
+
+.lead { display: grid; gap: 14px; padding: 28px 22px; border-radius: 28px; background: var(--card); color: var(--ink); box-shadow: 0 30px 70px rgb(0 0 0 / .25); }
+.lead__title { font-size: 24px; font-weight: 800; }
+.lead__field { display: grid; gap: 6px; font-weight: 700; font-size: 15px; }
+.lead__field input, .lead__field select, .lead__field textarea {
+  width: 100%; min-height: 50px; padding: 12px 16px; border-radius: 16px; font: 400 16.5px/1.4 var(--font-body); color: var(--ink);
+  background: var(--bg); border: 1.5px solid color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.lead__field textarea { resize: vertical; min-height: 84px; }
+.lead__field input:focus, .lead__field select:focus, .lead__field textarea:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 4px color-mix(in srgb, var(--yellow) 18%, transparent); }
+.lead__trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lead__submit { width: 100%; margin-top: 4px; }
+.lead__msg { min-height: 1.4em; font-size: 15px; font-weight: 700; color: var(--yellow); }
+.lead__msg--bad { color: #b3261e; }
+.lead__done { padding: 18px; border-radius: 18px; background: color-mix(in srgb, var(--yellow) 10%, transparent); font-weight: 700; color: var(--yellow); }
+
+/* ---------- עמוד צור קשר ---------- */
+.info-cards { display: grid; gap: 16px; }
+.info { padding: 26px 24px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow-soft); border: 1px solid color-mix(in srgb, var(--gold) 18%, transparent); }
+.info__icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: var(--yellow); background: color-mix(in srgb, var(--yellow) 10%, var(--card)); margin-bottom: 14px; }
+.info__icon svg { width: 24px; height: 24px; }
+.info h3 { font-size: 20px; font-weight: 800; }
+.info p, .info a { margin-top: 6px; color: var(--muted); font-size: 17px; text-decoration: none; display: block; }
+.info a:hover { color: var(--yellow); }
+.access { max-width: 860px; margin-inline: auto; padding: 32px 28px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow-soft); }
+.access h2 { font-size: 28px; font-weight: 800; }
+.access p { margin-top: 12px; color: var(--muted); }
+.access ul { margin-top: 12px; display: grid; gap: 6px; padding-inline-start: 20px; list-style: disc; color: var(--muted); }
+
+/* ---------- כותרת תחתונה ---------- */
+.footer { background: var(--ink); color: rgb(255 255 255 / .78); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 56px 0 30px; }
+.footer__grid { display: grid; gap: 30px; }
+.footer__logo { height: 92px; width: auto; }
+.footer__line { margin-top: 14px; font-size: 16px; max-width: 34ch; }
+.footer h4 { color: #fff; font-size: 17px; font-weight: 700; margin-bottom: 12px; font-family: var(--font-body); }
+.footer ul { display: grid; gap: 8px; }
+.footer a { text-decoration: none; }
+.footer a:hover { color: var(--gold-soft); }
+.footer__bottom { margin-top: 40px; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / .12); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 14.5px; }
+.footer__admin { opacity: .6; }
+
+/* ---------- וואטסאפ צף ---------- */
+.wa-float {
+  position: fixed; left: 18px; bottom: 18px; z-index: 60; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%;
+  color: #fff; background: var(--wa); box-shadow: 0 10px 26px rgb(37 211 102 / .45);
+}
+.wa-float svg { width: 30px; height: 30px; }
+.wa-float::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--wa); opacity: .45; animation: pulse 2.6s ease-out infinite; z-index: -1; }
+@keyframes pulse { from { transform: scale(1); opacity: .45; } to { transform: scale(1.6); opacity: 0; } }
+
+/* ---------- כניסה עדינה בגלילה, פעם אחת ---------- */
+.js .rv { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+.js .rv.in { opacity: 1; transform: none; }
+.js .rv.d1 { transition-delay: .08s; } .js .rv.d2 { transition-delay: .16s; } .js .rv.d3 { transition-delay: .24s; }
+
+/* ---------- טאבלט ומחשב ---------- */
+@media (min-width: 720px) {
+  .trust__card { grid-template-columns: repeat(2, 1fr); padding: 30px 32px; }
+  .doors { grid-template-columns: 1fr 1fr; }
+  .door { min-height: 560px; }
+  .dark-cards { grid-template-columns: repeat(2, 1fr); }
+  .versus { grid-template-columns: 1fr 1fr; }
+  .info-cards { grid-template-columns: repeat(3, 1fr); }
+  .checklist ul { grid-template-columns: repeat(3, 1fr); }
+  .footer__grid { grid-template-columns: 1.4fr 1fr 1fr; }
+  .scroll-cue { display: inline-flex; }
+  .row { grid-template-columns: 1fr 1fr; }
+  .row:nth-child(even) .row__img { order: 2; }
+  .row__body { padding: 40px 44px; }
+  .row__img { aspect-ratio: auto; min-height: 340px; }
+}
+@media (min-width: 1000px) {
+  .section { padding: 110px 0; }
+  .nav__links { display: flex; }
+  .nav__actions { margin-inline-start: 0; }
+  .nav__cta { display: inline-flex; }
+  .nav__burger { display: none; }
+  .trust__card { grid-template-columns: repeat(4, 1fr); }
+  .edges { grid-template-columns: 1.05fr 1fr; gap: 70px; }
+  .dark-cards { grid-template-columns: repeat(4, 1fr); }
+  .dark-cards--3 { grid-template-columns: repeat(3, 1fr); }
+  .steps { grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  .steps__line { display: block; position: absolute; top: 64px; inset-inline: 8%; height: 20px; z-index: 0; color: var(--gold); pointer-events: none; }
+  .steps__line path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-dasharray: 6 9; stroke-linecap: round; }
+  .step { z-index: 1; }
+  .contact__box { grid-template-columns: 1fr 1fr; padding: 64px 60px; gap: 56px; align-items: center; }
+  .lead { padding: 34px 32px; }
+  .hero__content { padding-bottom: 170px; }
+}
+
+/* ---------- טלפון ---------- */
+@media (max-width: 719px) {
+  body { font-size: 17px; }
+  .section { padding: 70px 0; }
+  .logo__mark, .logo__img { height: 40px; }
+  .hero__brand { top: 110px; width: 96vw; opacity: .16; }
+  .hero__content { padding: 150px 0 130px; }
+  .hero__text, .phero p { font-size: 17.5px; }
+  .btns .btn { flex: 1 1 100%; }
+  .quote { transform: rotate(-.8deg); padding: 38px 22px 30px; }
+  .checklist { padding: 20px 18px; }
+  .contact__box { padding: 38px 20px 26px; }
+}
+
+/* ---------- אזור הניהול פתוח במחשב ---------- */
+@media (min-width: 1000px) {
+  .adm-open .nav-wrap { left: 600px; }
+  .adm-open .nav__links, .adm-open .nav__cta, .adm-open .wa-float { display: none; }
+  .adm-open .nav__burger { display: grid; }
+}
+
+/* ---------- פחות תנועה ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .hero__img, .wa-float::before { animation: none; }
+  .js .rv { opacity: 1; transform: none; transition: none; }
+  .hl::after { transform: scaleX(1); transition: none; }
+  .tick, .tick svg, .checklist__end, .door img, .btn { transition: none; }
+}
