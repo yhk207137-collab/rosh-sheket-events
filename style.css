@@ -217,7 +217,8 @@ html:not(.js) .hl::after { transform: scaleX(1); }
 /* ---------- מי סוגר את הקצוות: האיור והרשימה שנסגרת ---------- */
 .edges { display: grid; gap: 40px; align-items: center; }
 .edges__art { position: relative; }
-.edges__art img { border-radius: var(--radius-lg); box-shadow: var(--shadow-card); width: 100%; height: auto; }
+/* מסגרת רוחבית רגועה: חותכים קצת מלמטה (השולחן), הבועות והדמויות נשארות */
+.edges__art img { border-radius: var(--radius-lg); box-shadow: var(--shadow-card); width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: center top; }
 .edges__art::before {
   content: ""; position: absolute; inset: -14px 14px 14px -14px; border-radius: 38px;
   border: 1.5px solid color-mix(in srgb, var(--gold) 70%, transparent); z-index: -1;

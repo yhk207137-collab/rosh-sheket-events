@@ -125,7 +125,11 @@
   // בפעם הראשונה FormSubmit שולח לבעל העסק מייל אישור, ורק אחרי שהוא לוחץ עליו הפניות מתחילות להגיע.
   const ON_COMPUTER = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   async function emailLead(lead) {
+    // אם השירות לא עונה תוך 15 שניות (למשל בגלל סינון אינטרנט), עוצרים ומציגים את הטלפון במקום "שולח..." בלי סוף
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 15000);
     const res = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(CFG.leadEmail), {
+      signal: stop.signal,
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
@@ -138,6 +142,7 @@
         'פרטים': lead.message || ''
       })
     });
+    clearTimeout(timer);
     const data = await res.json().catch(() => ({}));
     if (!res.ok || String(data.success) !== 'true') throw new Error('email ' + (data.message || res.status));
   }
@@ -177,7 +182,7 @@
         form.querySelector('.lead__done').hidden = false;
       } else {
         button.disabled = false;
-        say('משהו השתבש בשליחה. אפשר להתקשר אלינו: ' + current('contact.phone'), true);
+        say('השליחה לא הצליחה. אפשר להתקשר אלינו: ' + current('contact.phone') + ', או לשלוח מייל: ' + current('contact.email'), true);
       }
     });
   }
