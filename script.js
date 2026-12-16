@@ -62,19 +62,26 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 })();
 
-// הפס "מלחוץ לרגוע": גוררים או לוחצים על התמונה, או מקלדת דרך שדה הטווח
+// הפס "אותו אירוע, ראש אחר": גוררים או לוחצים על התמונה, או מקלדת דרך שדה הטווח.
+// כל התראה מתהפכת ל"סגור" כשהפס עובר את הנקודה שלה (data-at), ומד הלחץ יורד.
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.switch').forEach(sec => {
     const stage = sec.querySelector('.switch__stage');
     const range = sec.querySelector('.switch__range');
     if (!stage || !range) return;
+    const notes = [...sec.querySelectorAll('.nt')];
+    const num = sec.querySelector('.meter__num');
+    const word = sec.querySelector('.meter__word');
     let p = Number(range.value) || 8;
     const set = (v, user) => {
       p = Math.max(0, Math.min(100, v));
       if (user && p > 95) p = 100; // קרוב לקצה: נצמד, בלי פס דק שנשאר
       if (user && p < 3) p = 0;
-      stage.style.setProperty('--p', p.toFixed(1));
+      sec.style.setProperty('--p', p.toFixed(1));
       range.value = Math.round(p);
+      notes.forEach(n => n.classList.toggle('done', p >= Number(n.dataset.at)));
+      if (num) num.textContent = Math.round(92 * (1 - p / 100)) + '%';
+      if (word) word.textContent = p >= 90 ? 'רוגע מלא' : 'מד הלחץ';
       sec.classList.toggle('is-calm', p >= 60);
       if (user) sec.classList.add('touched');
     };
@@ -102,23 +109,26 @@ document.addEventListener('DOMContentLoaded', () => {
     stage.addEventListener('pointerup', end);
     stage.addEventListener('pointercancel', end);
     range.addEventListener('input', () => set(Number(range.value), true));
-    // רמז קטן כשהאזור נכנס למסך: הפס זז קצת ומזמין לגרור
+    set(p);
+    // כשהאזור נכנס למסך: ההתראות קופצות, והפס זז קצת לבד כדי להזמין לגרור
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduce && 'IntersectionObserver' in window) {
-      const io = new IntersectionObserver(entries => {
-        if (!entries.some(en => en.isIntersecting)) return;
-        io.disconnect();
+    if (!('IntersectionObserver' in window)) { sec.classList.add('seen'); return; }
+    const io = new IntersectionObserver(entries => {
+      if (!entries.some(en => en.isIntersecting)) return;
+      io.disconnect();
+      sec.classList.add('seen');
+      if (reduce) return;
+      setTimeout(() => {
         const t0 = performance.now();
         const anim = now => {
           if (sec.classList.contains('touched')) return;
-          const k = Math.min(1, (now - t0) / 1600);
-          set(8 + Math.sin(k * Math.PI) * 22);
+          const k = Math.min(1, (now - t0) / 1800);
+          set(8 + Math.sin(k * Math.PI) * 24);
           if (k < 1) requestAnimationFrame(anim);
         };
-        setTimeout(() => requestAnimationFrame(anim), 500);
-      }, { threshold: 0.5 });
-      io.observe(stage);
-    }
-    set(p);
+        requestAnimationFrame(anim);
+      }, 1300);
+    }, { threshold: 0.35 });
+    io.observe(stage);
   });
 });
