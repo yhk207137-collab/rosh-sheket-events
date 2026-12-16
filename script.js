@@ -61,3 +61,64 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('.footer__admin').forEach(a => { a.hidden = true; a.previousSibling && a.previousSibling.nodeType === 3 && (a.previousSibling.textContent = ''); }));
   }
 })();
+
+// הפס "מלחוץ לרגוע": גוררים או לוחצים על התמונה, או מקלדת דרך שדה הטווח
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.switch').forEach(sec => {
+    const stage = sec.querySelector('.switch__stage');
+    const range = sec.querySelector('.switch__range');
+    if (!stage || !range) return;
+    let p = Number(range.value) || 8;
+    const set = (v, user) => {
+      p = Math.max(0, Math.min(100, v));
+      if (user && p > 95) p = 100; // קרוב לקצה: נצמד, בלי פס דק שנשאר
+      if (user && p < 3) p = 0;
+      stage.style.setProperty('--p', p.toFixed(1));
+      range.value = Math.round(p);
+      sec.classList.toggle('is-calm', p >= 60);
+      if (user) sec.classList.add('touched');
+    };
+    // הפס נמדד מימין: כמה מהתמונה הרגועה נחשף
+    const fromEvent = e => {
+      const r = stage.getBoundingClientRect();
+      return ((r.right - e.clientX) / r.width) * 100;
+    };
+    let dragging = false, startX = 0, moved = false;
+    stage.addEventListener('pointerdown', e => {
+      dragging = true; moved = false; startX = e.clientX;
+      stage.setPointerCapture(e.pointerId);
+      if (e.pointerType === 'mouse') set(fromEvent(e), true);
+    });
+    stage.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      if (Math.abs(e.clientX - startX) > 4) moved = true;
+      if (moved || e.pointerType === 'mouse') set(fromEvent(e), true);
+    });
+    const end = e => {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved && e.type === 'pointerup') set(fromEvent(e), true); // נגיעה אחת קופצת למקום
+    };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+    range.addEventListener('input', () => set(Number(range.value), true));
+    // רמז קטן כשהאזור נכנס למסך: הפס זז קצת ומזמין לגרור
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => {
+        if (!entries.some(en => en.isIntersecting)) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const anim = now => {
+          if (sec.classList.contains('touched')) return;
+          const k = Math.min(1, (now - t0) / 1600);
+          set(8 + Math.sin(k * Math.PI) * 22);
+          if (k < 1) requestAnimationFrame(anim);
+        };
+        setTimeout(() => requestAnimationFrame(anim), 500);
+      }, { threshold: 0.5 });
+      io.observe(stage);
+    }
+    set(p);
+  });
+});

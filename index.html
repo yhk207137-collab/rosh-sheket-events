@@ -141,6 +141,49 @@
       </div>
     </section>
 
+    <section class="section switch" id="switch" data-section="הפס: לחוץ או רגוע">
+      <div class="wrap switch__grid">
+        <div class="switch__head rv">
+          <span class="eyebrow eyebrow--light" data-edit="switch.eyebrow" data-label="תווית">גררו את הפס</span>
+          <h2 class="title title--md"><span data-edit="switch.h2a" data-label="כותרת">אותו אירוע.</span> <em class="hl" data-edit="switch.h2b" data-label="כותרת, החלק המודגש">ראש אחר.</em></h2>
+          <p class="lead-text" data-edit="switch.text" data-label="משפט הסבר" data-type="long">הזיזו את הפס, וראו מה קורה כשמישהו אחר מחזיק את כל הקצוות של הערב.</p>
+        </div>
+        <div class="switch__foot rv d2">
+          <div class="switch__states" aria-live="polite">
+            <div class="switch__state switch__state--bad">
+              <b data-edit="switch.badT" data-label="מצב לחוץ, כותרת">בלי ראש שקט</b>
+              <p data-edit="switch.badP" data-label="מצב לחוץ, טקסט" data-type="long">שני טלפונים ביד, כל ספק מחכה לתשובה מכם, והאורחים כבר בדרך.</p>
+            </div>
+            <div class="switch__state switch__state--good">
+              <b data-edit="switch.goodT" data-label="מצב רגוע, כותרת">ככה זה כשראש שקט מנהל את האירוע</b>
+              <p data-edit="switch.goodP" data-label="מצב רגוע, טקסט" data-type="long">אתם יושבים עם האורחים ונהנים. את כל השאר אנחנו סוגרים.</p>
+            </div>
+          </div>
+          <a class="btn btn--gold btn--lg switch__cta" href="#contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg><span data-edit="switch.cta" data-label="כפתור">רוצים ערב כזה? השאירו פרטים</span></a>
+        </div>
+        <div class="switch__stage rv d1" style="--p:8">
+          <img class="switch__img" data-edit-img="switch.bad" data-label="איור: לחוץ" src="assets/img/slider-stress.webp" alt="איור: אברך לחוץ מדבר בשני טלפונים" width="470" height="440" loading="lazy" draggable="false">
+          <div class="switch__calm">
+            <img class="switch__img" data-edit-img="switch.good" data-label="איור: רגוע" src="assets/img/slider-calm.webp" alt="איור: אברך רגוע נשען אחורה ונהנה מהאירוע" width="470" height="440" loading="lazy" draggable="false">
+          </div>
+          <ul class="switch__notes switch__notes--bad" aria-hidden="true">
+            <li style="--x:3%;--y:5%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l1.5 4.5-2 1.2a11 11 0 0 0 6.8 6.8l1.2-2L20 16v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span data-edit="switch.n1" data-label="לחץ 1">הקייטרינג על הקו</span></li>
+            <li style="--x:3%;--y:33%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span data-edit="switch.n2" data-label="לחץ 2">ההגברה עוד לא אישרה</span></li>
+            <li style="--x:3%;--y:63%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span data-edit="switch.n3" data-label="לחץ 3">מי מביא את השלטים?</span></li>
+            <li style="--x:auto;right:3%;--y:84%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l1.5 4.5-2 1.2a11 11 0 0 0 6.8 6.8l1.2-2L20 16v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span data-edit="switch.n4" data-label="לחץ 4">האורחים כבר מגיעים</span></li>
+          </ul>
+          <ul class="switch__notes switch__notes--good" aria-hidden="true">
+            <li style="--x:auto;right:3%;--y:5%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-edit="switch.g1" data-label="רוגע 1">הספקים מתואמים</span></li>
+            <li style="--x:auto;right:3%;--y:58%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-edit="switch.g2" data-label="רוגע 2">הלו"ז זורם</span></li>
+            <li style="--x:3%;--y:76%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-edit="switch.g3" data-label="רוגע 3">אתם עם האורחים</span></li>
+          </ul>
+          <div class="switch__handle" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span></div>
+          <span class="switch__hint" aria-hidden="true">גררו אותי</span>
+          <input class="switch__range" type="range" min="0" max="100" value="8" aria-label="מלחוץ לרגוע: הזיזו כדי לראות את ההבדל">
+        </div>
+      </div>
+    </section>
+
     <section class="section" data-section="גורם אחד">
       <div class="deco" style="width:340px;height:140px;top:40px;left:-60px" aria-hidden="true"><svg viewBox="0 0 400 160"><path d="M4 120 C 90 20, 190 170, 280 70 S 380 40, 396 20"/><circle cx="4" cy="120" r="3.5"/><circle cx="396" cy="20" r="3.5"/><circle cx="280" cy="70" r="2.5"/></svg></div>
       <div class="wrap">
