@@ -5,6 +5,8 @@
 window.SITE_CONFIG = {
   supabaseUrl: '',
   supabaseKey: '',
-  // כל פנייה מהטופס נשלחת למייל הזה (שאולי). לשאולי אין וואטסאפ.
-  leadEmail: 'ss0583251357@gmail.com'
+  // כל פנייה מהטופס נשלחת דרך גוגל (Apps Script) למייל של שאולי: ss0583251357@gmail.com. לשאולי אין וואטסאפ.
+  // הסקריפט נמצא בחשבון הגוגל של יהושע, בפרויקט "טופס האתר - ראש שקט". הקוד שלו שמור ב-כלים/google-form.gs.
+  // גוגל כמעט לא נחסם בסינונים, ולכן גם גולשים עם סינון יכולים לשלוח.
+  leadEndpoint: 'https://script.google.com/macros/s/AKfycbzpy_U9iJben4jlLLCy2pTBztS5KWDp6A8gPkcizdvCe6_eRzWbeXHWf4exl99ZIcmJZA/exec'
 };

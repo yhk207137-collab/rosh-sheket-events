@@ -121,30 +121,19 @@
     if (!res.ok) throw new Error('lead ' + res.status);
   }
 
-  // שליחת הפנייה למייל דרך FormSubmit (שירות חינמי בלי חשבון).
-  // בפעם הראשונה FormSubmit שולח לבעל העסק מייל אישור, ורק אחרי שהוא לוחץ עליו הפניות מתחילות להגיע.
+  // שליחת הפנייה למייל של שאולי דרך גוגל (Apps Script). הסקריפט שולח את המייל מחשבון הגוגל של יהושע.
   const ON_COMPUTER = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   async function emailLead(lead) {
-    // אם השירות לא עונה תוך 15 שניות (למשל בגלל סינון אינטרנט), עוצרים ומציגים את הטלפון במקום "שולח..." בלי סוף
+    // אם גוגל לא עונה תוך 20 שניות, עוצרים ומציגים את הטלפון במקום "שולח..." בלי סוף
     const stop = new AbortController();
-    const timer = setTimeout(() => stop.abort(), 15000);
-    const res = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(CFG.leadEmail), {
-      signal: stop.signal,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        _subject: 'פנייה חדשה מהאתר של ראש שקט: ' + lead.name,
-        _template: 'table',
-        _captcha: 'false',
-        'שם': lead.name,
-        'טלפון': lead.phone,
-        'סוג האירוע': lead.service || '',
-        'פרטים': lead.message || ''
-      })
+    const timer = setTimeout(() => stop.abort(), 20000);
+    const body = new URLSearchParams({
+      name: lead.name, phone: lead.phone, service: lead.service || '', message: lead.message || ''
     });
+    const res = await fetch(CFG.leadEndpoint, { signal: stop.signal, method: 'POST', body });
     clearTimeout(timer);
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || String(data.success) !== 'true') throw new Error('email ' + (data.message || res.status));
+    if (!res.ok || data.ok !== true) throw new Error('email ' + (data.error || res.status));
   }
 
   // ---------- טופס הפניות ----------
@@ -174,7 +163,7 @@
       // כל פנייה נשלחת למייל של בעל העסק, ונשמרת גם בענן כשהוא מחובר.
       // במחשב (localhost) לא שולחים מייל אמיתי, כדי שבדיקות לא יגיעו אליו.
       const tasks = [];
-      if (CFG.leadEmail && !ON_COMPUTER) tasks.push(emailLead(lead));
+      if (CFG.leadEndpoint && !ON_COMPUTER) tasks.push(emailLead(lead));
       if (LIVE || !tasks.length) tasks.push(addLead(lead));
       const ok = (await Promise.allSettled(tasks)).some(r => r.status === 'fulfilled');
       if (ok) {
